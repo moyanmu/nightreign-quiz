@@ -379,6 +379,40 @@
     box-shadow: 0 0 20px rgba(199,165,76,0.1);
   }
 
+  /* ═══════════════ NAVIGATION ═══════════════ */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    gap: 1rem;
+  }
+  .btn-nav {
+    background: transparent;
+    border: 1px solid rgba(199,165,76,0.2);
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.8rem;
+    padding: 0.5rem 1.2rem;
+    cursor: pointer;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+  }
+  .btn-nav:hover:not(:disabled) {
+    border-color: rgba(199,165,76,0.5);
+    color: var(--gold);
+    box-shadow: 0 0 12px rgba(199,165,76,0.06);
+  }
+  .btn-nav:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+  .btn-nav .arrow {
+    display: inline-block;
+    margin: 0 0.2em;
+  }
+
   /* ═══════════════ FADE ═══════════════ */
   .fade-in { animation: fadeIn 0.45s ease forwards; }
   @keyframes fadeIn {
@@ -437,6 +471,10 @@
     <div class="q-number" id="qNumber">QUESTION · 1</div>
     <div class="question" id="qText"></div>
     <div class="options" id="qOptions"></div>
+    <div class="nav-row">
+      <button class="btn-nav" id="btnBack" onclick="goBack()"><span class="arrow">←</span> 上一题</button>
+      <span style="flex:1"></span>
+    </div>
   </div>
 
   <!-- RESULT -->
@@ -776,6 +814,16 @@ let answered = [];
 const TOTAL = QUESTIONS.length;
 for (let key in CHARACTERS) { scores[key] = 0; }
 
+// ═══════════════════ GO BACK ═══════════════════
+function goBack() {
+  if (currentQ > 0) {
+    currentQ--;
+    renderQuestion(currentQ);
+    document.getElementById('progressFill').style.width = ((currentQ / TOTAL) * 100) + '%';
+    document.getElementById('progressText').textContent = `第 ${currentQ + 1} / ${TOTAL} 问`;
+  }
+}
+
 // ═══════════════════ RENDER QUESTION ═══════════════════
 function renderQuestion(idx) {
   const q = QUESTIONS[idx];
@@ -783,6 +831,7 @@ function renderQuestion(idx) {
   document.getElementById('qText').textContent = q.q;
   document.getElementById('progressFill').style.width = ((idx / TOTAL) * 100) + '%';
   document.getElementById('progressText').textContent = `第 ${idx + 1} / ${TOTAL} 问`;
+  document.getElementById('btnBack').disabled = (idx === 0);
 
   const optsEl = document.getElementById('qOptions');
   optsEl.innerHTML = '';
@@ -803,8 +852,7 @@ function renderQuestion(idx) {
 }
 
 function selectAnswer(qIdx, optIdx) {
-  if (answered[qIdx] !== undefined && answered[qIdx] === optIdx) return;
-
+  // Allow re-selecting the same answer (for back-navigation flow)
   // Remove previous answer's scores if re-selecting
   if (answered[qIdx] !== undefined) {
     const prevScores = QUESTIONS[qIdx].options[answered[qIdx]].scores;
